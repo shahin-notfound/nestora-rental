@@ -2,19 +2,41 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+**1. Install dependencies** (this also runs `prisma generate`):
+
+```bash
+npm install
+```
+
+**2. Create your `.env`** from the template, then point `DATABASE_URL` at a MySQL/MariaDB
+database you can reach and set `JWT_SECRET` to a long random string:
+
+```bash
+cp .env.example .env
+```
+
+**3. Create the tables and load the Bangladesh location data** (divisions, districts,
+upazilas/thanas, areas). Without this step the location dropdowns come back empty —
+the data lives in `prisma/seed.ts`, not in the database dump:
+
+```bash
+npm run db:setup     # = prisma migrate deploy && prisma db seed
+```
+
+Run `npm run db:seed` on its own any time you want to re-load the location data; the seed
+upserts by slug, so running it twice is safe.
+
+**4. Run the development server:**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+> **Already have the tables** (created earlier with `prisma db push`)? Baseline the existing
+> database once instead of running the migration:
+> `npx prisma migrate resolve --applied 0_init`, then `npm run db:seed`.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
