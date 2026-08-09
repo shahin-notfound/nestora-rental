@@ -12,7 +12,7 @@ import {
   LogOut,
   Heart,
   Clock,
-
+  KeyRound,
   CreditCard,
 } from "lucide-react";
 
@@ -25,6 +25,7 @@ const navItems = [
   { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { path: "/properties", label: "Properties", icon: Building2 },
   { path: "/bookings", label: "Bookings", icon: CalendarCheck },
+  { path: "/rented", label: "Rented", icon: KeyRound },
   { path: "/payments", label: "Payments", icon: CreditCard },
   { path: "/wishlist", label: "Wishlist", icon: Heart },
   { path: "/recently-viewed", label: "Recently Viewed", icon: Clock },

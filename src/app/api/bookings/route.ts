@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { success, handleError, requireAuth, logActivity, ApiError, validate } from '@/lib/api-utils';
 import { createBookingSchema } from '@/server/validations/booking.schema';
+import { getMonthsSpanned } from '@/lib/utils';
 
 export async function GET(req: NextRequest) {
   try {
@@ -57,8 +58,10 @@ export async function POST(req: NextRequest) {
     const end = new Date(end_date);
     if (isNaN(start.getTime()) || isNaN(end.getTime())) throw new ApiError('Invalid date format');
 
-    const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-    if (days <= 0) throw new ApiError('End date must be after start date');
+    if (end.getTime() <= start.getTime()) throw new ApiError('End date must be after start date');
+
+    // Rent is billed per calendar month; a partial month counts as a full month.
+    const months = getMonthsSpanned(start, end);
 
     // Check for overlapping bookings
     const overlap = await prisma.booking.findFirst({
@@ -81,7 +84,7 @@ export async function POST(req: NextRequest) {
     });
     if (blocked) throw new ApiError('Selected dates include blocked/unavailable dates', 409);
 
-    const totalPrice = Number(property.price) * days;
+    const totalPrice = Number(property.price) * months;
 
     const booking = await prisma.booking.create({
       data: {

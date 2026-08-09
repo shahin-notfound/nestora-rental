@@ -321,7 +321,7 @@ function DrawerFormBody({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="drawer-price">Price (BDT/day)</Label>
+              <Label htmlFor="drawer-price">Price (BDT/month)</Label>
               <Input
                 id="drawer-price"
                 type="number"

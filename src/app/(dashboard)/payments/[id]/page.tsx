@@ -114,8 +114,8 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
                         {new Date(invoice.booking.start_date).toLocaleDateString()} — {new Date(invoice.booking.end_date).toLocaleDateString()}
                       </p>
                     </td>
-                    <td className="p-2 text-right">{invoice.booking.days} {invoice.booking.days === 1 ? 'day' : 'days'}</td>
-                    <td className="p-2 text-right">{formatCurrency(invoice.booking.price_per_day)}</td>
+                    <td className="p-2 text-right">{invoice.booking.months} {invoice.booking.months === 1 ? 'month' : 'months'}</td>
+                    <td className="p-2 text-right">{formatCurrency(invoice.booking.price_per_month)}</td>
                     <td className="p-2 text-right font-medium">{formatCurrency(invoice.subtotal)}</td>
                   </tr>
                 </tbody>

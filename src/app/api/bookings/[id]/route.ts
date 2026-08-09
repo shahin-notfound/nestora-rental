@@ -83,6 +83,31 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     const updated = await prisma.booking.update({ where: { id }, data: updateData });
 
+    // Keep the property's availability in sync with its tenancy. Once a booking
+    // is confirmed or completed the property counts as rented: it drops off the
+    // browse listing and appears under Rented instead. Only a cancellation can
+    // release it, and then only if no other confirmed/completed booking remains.
+    if (status === 'confirmed' || status === 'completed') {
+      await prisma.property.update({
+        where: { id: booking.propertyId },
+        data: { isAvailable: false },
+      });
+    } else if (status === 'cancelled') {
+      const stillRented = await prisma.booking.findFirst({
+        where: {
+          propertyId: booking.propertyId,
+          status: { in: ['confirmed', 'completed'] },
+        },
+        select: { id: true },
+      });
+      if (!stillRented) {
+        await prisma.property.update({
+          where: { id: booking.propertyId },
+          data: { isAvailable: true },
+        });
+      }
+    }
+
     await logActivity(user.id, 'update', 'booking', `Updated booking for "${booking.property.title}" to ${status}`);
 
     // Notify the other party

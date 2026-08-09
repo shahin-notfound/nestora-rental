@@ -107,7 +107,7 @@ export default function NewPropertyPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="price">Price (BDT/day)</Label>
+                <Label htmlFor="price">Price (BDT/month)</Label>
                 <Input id="price" type="number" step="1" placeholder="15000" {...register('price')} />
                 {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
               </div>

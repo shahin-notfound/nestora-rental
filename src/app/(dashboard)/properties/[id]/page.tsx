@@ -45,7 +45,7 @@ import { useStartConversation } from "@/hooks/use-chat";
 import { useAuthStore } from "@/stores/auth.store";
 import { useRecentlyViewedStore } from "@/stores/recently-viewed.store";
 import { SectionLoader } from "@/components/shared/loading-spinner";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getMonthsSpanned } from "@/lib/utils";
 import {
   PROPERTY_TYPE_LABELS,
   AMENITY_LABELS,
@@ -156,20 +156,16 @@ export default function PropertyDetailPage({
     }
   };
 
-  const days =
-    startDate && endDate
-      ? Math.max(
-          0,
-          Math.ceil(
-            (new Date(endDate).getTime() - new Date(startDate).getTime()) /
-              (1000 * 60 * 60 * 24),
-          ),
-        )
-      : 0;
-  const estimatedTotal = days * property.price;
+  // Rent is billed per calendar month; a partial month counts as a full month.
+  const hasValidRange =
+    !!startDate &&
+    !!endDate &&
+    new Date(endDate).getTime() > new Date(startDate).getTime();
+  const months = hasValidRange ? getMonthsSpanned(startDate, endDate) : 0;
+  const estimatedTotal = months * property.price;
 
   const handleBook = () => {
-    if (!startDate || !endDate || days <= 0) return;
+    if (!hasValidRange) return;
     createBooking.mutate(
       {
         property_id: property.id,
@@ -505,7 +501,7 @@ export default function PropertyDetailPage({
                 <p className="text-3xl font-bold text-primary">
                   {formatCurrency(property.price)}
                 </p>
-                <p className="text-sm text-muted-foreground">per day</p>
+                <p className="text-sm text-muted-foreground">per month</p>
               </div>
               <div className="flex items-center gap-2">
                 {property.owner_avatar ? (
@@ -650,12 +646,12 @@ export default function PropertyDetailPage({
                 onChange={(e) => setNote(e.target.value)}
               />
             </div>
-            {days > 0 && (
+            {months > 0 && (
               <div className="rounded-lg bg-muted p-3 space-y-1">
                 <div className="flex justify-between text-sm">
                   <span>
-                    {formatCurrency(property.price)} x {days}{" "}
-                    {days === 1 ? "day" : "days"}
+                    {formatCurrency(property.price)} x {months}{" "}
+                    {months === 1 ? "month" : "months"}
                   </span>
                   <span className="font-medium">
                     {formatCurrency(estimatedTotal)}
@@ -672,9 +668,7 @@ export default function PropertyDetailPage({
             <Button
               className="w-full"
               onClick={handleBook}
-              disabled={
-                !startDate || !endDate || days <= 0 || createBooking.isPending
-              }
+              disabled={!hasValidRange || createBooking.isPending}
             >
               {createBooking.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

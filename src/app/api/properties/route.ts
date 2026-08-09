@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
-import { success, successPaginated, handleError, requireOwnerOrAdmin, logActivity, validate } from '@/lib/api-utils';
+import { success, successPaginated, handleError, requireOwnerOrAdmin, getAuthUser, logActivity, validate } from '@/lib/api-utils';
 import { createPropertySchema, propertyQuerySchema } from '@/server/validations/property.schema';
 
 export async function GET(req: NextRequest) {
@@ -17,9 +17,14 @@ export async function GET(req: NextRequest) {
     // Build where clause
     const where: any = {};
 
+    // Admins audit the whole catalogue, so rented properties stay visible to
+    // them. Everyone else browses available listings only.
+    const viewer = await getAuthUser(req);
+    const isAdmin = viewer?.role === 'admin';
+
     if (q.owner_id) {
       where.ownerId = q.owner_id;
-    } else {
+    } else if (!isAdmin) {
       where.isAvailable = true;
     }
 
@@ -118,6 +123,12 @@ export async function GET(req: NextRequest) {
             },
           },
           images: true,
+          // Used to tell a rented property apart from one the owner simply
+          // switched off, so the listing badge can say which it is.
+          bookings: {
+            where: { status: { in: ['confirmed', 'completed'] } },
+            select: { status: true },
+          },
           _count: { select: { reviews: true } },
         },
         orderBy,
@@ -161,6 +172,13 @@ export async function GET(req: NextRequest) {
         division: p.areaRel.upazila.district.division.name,
       } : null,
       review_count: p._count.reviews,
+      // 'confirmed' = tenancy running, 'completed' = tenancy finished,
+      // null = never rented (so an unavailable one was switched off by hand).
+      rental_status: p.bookings.some((b: { status: string }) => b.status === 'confirmed')
+        ? 'confirmed'
+        : p.bookings.length
+          ? 'completed'
+          : null,
       images: p.images.map((i: any) => ({
         id: i.id, property_id: i.propertyId, image_url: i.imageUrl,
         is_primary: i.isPrimary, created_at: i.createdAt.toISOString(),

@@ -93,7 +93,7 @@ export default function RecentlyViewedPage() {
                   <div className="mt-3 flex items-center justify-between">
                     <p className="text-lg font-bold text-primary">
                       {formatCurrency(item.price)}
-                      <span className="text-xs font-normal text-muted-foreground">/day</span>
+                      <span className="text-xs font-normal text-muted-foreground">/month</span>
                     </p>
                     <div className="flex gap-3 text-xs text-muted-foreground">
                       {item.bedrooms != null && (

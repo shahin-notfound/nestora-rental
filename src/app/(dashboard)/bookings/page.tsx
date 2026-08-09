@@ -45,7 +45,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { BookingListSkeleton } from "@/components/shared/skeleton-loader";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusTimeline } from "@/components/bookings/status-timeline";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getMonthsSpanned } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import {
   BOOKING_STATUS_COLORS,
@@ -54,14 +54,8 @@ import {
 } from "@/lib/constants";
 import type { PaymentMethod } from "@/types";
 
-function getDaysDiff(start: string, end: string) {
-  return Math.max(
-    1,
-    Math.ceil(
-      (new Date(end).getTime() - new Date(start).getTime()) /
-        (1000 * 60 * 60 * 24)
-    )
-  );
+function getMonthsCount(start: string, end: string) {
+  return Math.max(1, getMonthsSpanned(start, end));
 }
 
 function formatDate(date: string) {
@@ -340,7 +334,7 @@ export default function BookingsPage() {
         ) : (
           <div className="space-y-4">
             {filteredBookings.map((booking) => {
-              const days = getDaysDiff(booking.start_date, booking.end_date);
+              const months = getMonthsCount(booking.start_date, booking.end_date);
               const StatusIcon = STATUS_ICONS[booking.status];
               return (
                 <Card
@@ -397,8 +391,8 @@ export default function BookingsPage() {
                               {formatCurrency(booking.total_price)}
                             </p>
                             <p className="text-[11px] text-muted-foreground">
-                              {days} {days === 1 ? "day" : "days"} &middot;{" "}
-                              {formatCurrency(Math.round(booking.total_price / days))}/day
+                              {months} {months === 1 ? "month" : "months"} &middot;{" "}
+                              {formatCurrency(Math.round(booking.total_price / months))}/month
                             </p>
                           </div>
                         </div>

@@ -42,6 +42,7 @@ import type { PropertyFilters } from "@/types";
 export default function PropertiesPage() {
   const { user } = useAuthStore();
   const isOwnerOrAdmin = user?.role === "owner" || user?.role === "admin";
+  const isAdmin = user?.role === "admin";
   const [tab, setTab] = useState<"all" | "mine">(
     isOwnerOrAdmin ? "mine" : "all",
   );
@@ -274,12 +275,16 @@ export default function PropertiesPage() {
                         <Badge className="absolute top-2 right-2">
                           {PROPERTY_TYPE_LABELS[property.type] ?? property.type}
                         </Badge>
-                        {tab === "mine" && !property.is_available ? (
+                        {(tab === "mine" || isAdmin) && !property.is_available ? (
                           <Badge
                             variant="destructive"
                             className="absolute top-2 left-2"
                           >
-                            Unavailable
+                            {property.rental_status === "completed"
+                              ? "Rent completed"
+                              : property.rental_status === "confirmed"
+                                ? "Rented"
+                                : "Unavailable"}
                           </Badge>
                         ) : (
                           <WishlistButton
@@ -338,7 +343,7 @@ export default function PropertiesPage() {
                           <p className="text-lg font-bold text-primary">
                             {formatCurrency(property.price)}
                             <span className="text-xs font-normal text-muted-foreground">
-                              /day
+                              /month
                             </span>
                           </p>
                           <div className="flex gap-3 text-xs text-muted-foreground">

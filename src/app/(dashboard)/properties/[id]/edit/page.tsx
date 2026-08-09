@@ -140,7 +140,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="price">Price (BDT/day)</Label>
+                <Label htmlFor="price">Price (BDT/month)</Label>
                 <Input id="price" type="number" step="1" {...register('price')} />
                 {errors.price && <p className="text-xs text-destructive">{errors.price.message}</p>}
               </div>

@@ -267,7 +267,7 @@ export default function AdminPage() {
                             <div>
                               <p className="text-sm font-semibold">{p.title}</p>
                               <p className="text-xs text-muted-foreground">
-                                {p.owner_name} | {p.type} | ৳{p.price?.toLocaleString()}/day
+                                {p.owner_name} | {p.type} | ৳{p.price?.toLocaleString()}/month
                               </p>
                               <p className="text-xs text-muted-foreground">{p.address}</p>
                             </div>

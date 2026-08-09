@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { prisma } from '@/lib/db';
 import { success, handleError, requireAuth, ApiError } from '@/lib/api-utils';
+import { getMonthsSpanned } from '@/lib/utils';
 
 // GET /api/payments/[id]/invoice — Get invoice data for a payment
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -43,8 +44,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     const startDate = payment.booking.startDate;
     const endDate = payment.booking.endDate;
-    const days = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-    const pricePerDay = Number(payment.booking.property.price);
+    const months = getMonthsSpanned(startDate, endDate);
+    const pricePerMonth = Number(payment.booking.property.price);
 
     return success({
       invoice_number: payment.invoiceNumber,
@@ -74,11 +75,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       booking: {
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
-        days,
-        price_per_day: pricePerDay,
+        months,
+        price_per_month: pricePerMonth,
       },
       // Amounts
-      subtotal: pricePerDay * days,
+      subtotal: pricePerMonth * months,
       total: Number(payment.amount),
       refunded: payment.status === 'refunded',
       refund_reason: payment.refundReason,

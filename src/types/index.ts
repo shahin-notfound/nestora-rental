@@ -74,6 +74,8 @@ export interface Property {
   is_available: boolean;
   is_verified?: boolean;
   view_count?: number;
+  /** 'confirmed' = tenancy running, 'completed' = tenancy finished, null = never rented. */
+  rental_status?: 'confirmed' | 'completed' | null;
   // Preferences
   is_furnished?: boolean;
   family_friendly?: boolean;
@@ -179,6 +181,33 @@ export interface BookingPayload {
   start_date: string;
   end_date: string;
   note?: string;
+}
+
+// ============ Rental (an active tenancy — a confirmed booking) ============
+export interface Rental {
+  id: string;
+  status: BookingStatus;
+  property_id: string;
+  property_title: string;
+  property_address: string;
+  property_type: string;
+  property_image: string | null;
+  bedrooms: number;
+  bathrooms: number;
+  price_per_month: number;
+  months: number;
+  start_date: string;
+  end_date: string;
+  total_price: number;
+  confirmed_at: string | null;
+  owner_id: string;
+  owner_name: string;
+  owner_phone?: string | null;
+  owner_avatar?: string | null;
+  renter_id: string;
+  renter_name: string;
+  renter_phone?: string | null;
+  renter_avatar?: string | null;
 }
 
 // ============ Visit ============
